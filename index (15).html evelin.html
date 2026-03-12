@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Melhores Filmes</title>
+
+  <style>
+    :root{
+      --cor-fundo:#0f0f14;
+      --cor-fundo-2:#171720;
+      --cor-texto:#ffffff;
+      --cor-destaque:#ff3d00;
+      --cor-destaque-2:#ff7a59;
+      --cor-card:#1b1b25;
+      --cor-card-hover:#242433;
+      --sombra:0 10px 30px rgba(0,0,0,0.35);
+    }
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial, Helvetica, sans-serif;
+    }
+
+    html{
+      scroll-behavior:smooth;
+    }
+
+    body{
+      background:linear-gradient(to bottom, #0b0b10, #14141d 35%, #101017);
+      color:var(--cor-texto);
+    }
+
+    /* INTRO */
+    #intro{
+      position:fixed;
+      inset:0;
+      background:
+        radial-gradient(circle at center, rgba(255,61,0,0.18), transparent 35%),
+        linear-gradient(to bottom, #050507, #111118);
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      z-index:9999;
+      animation:sumirIntro 4.2s forwards;
+      overflow:hidden;
+    }
+
+    #intro::before{
+      content:"";
+      position:absolute;
+      width:220px;
+      height:220px;
+      border:2px solid rgba(255,255,255,0.08);
+      border-radius:50%;
+      animation:girar 10s linear infinite;
+    }
+
+    #intro::after{
+      content:"";
+      position:absolute;
+      width:320px;
+      height:320px;
+      border:1px solid rgba(255,61,0,0.15);
+      border-radius:50%;
+      animation:girarReverso 14s linear infinite;
+    }
+
+    .intro-box{
+      text-align:center;
+      z-index:2;
+      padding:30px;
+      animation:subirEntrada 1.8s ease;
+    }
+
+    .intro-mini{
+      letter-spacing:8px;
+      color:#d2d2d2;
+      font-size:0.9rem;
+      margin-bottom:14px;
+      text-transform:uppercase;
+      opacity:0.85;
+    }
+
+    .intro-text{
+      color:#fff;
+      font-size:3.4rem;
+      font-weight:800;
+      text-shadow:
+        0 0 12px rgba(255,61,0,0.30),
+        0 0 28px rgba(255,61,0,0.18);
+    }
+
+    .intro-text span{
+      color:var(--cor-destaque);
+    }
+
+    .intro-linha{
+      width:180px;
+      height:4px;
+      margin:18px auto 0;
+      border-radius:999px;
+      background:linear-gradient(to right, transparent, var(--cor-destaque), transparent);
+      box-shadow:0 0 18px rgba(255,61,0,0.45);
+    }
+
+    @keyframes subirEntrada{
+      0%{
+        opacity:0;
+        transform:translateY(35px) scale(0.92);
+      }
+      100%{
+        opacity:1;
+        transform:translateY(0) scale(1);
+      }
+    }
+
+    @keyframes sumirIntro{
+      0%,82%{
+        opacity:1;
+        visibility:visible;
+      }
+      100%{
+        opacity:0;
+        visibility:hidden;
+      }
+    }
+
+    @keyframes girar{
+      from{ transform:rotate(0deg); }
+      to{ transform:rotate(360deg); }
+    }
+
+    @keyframes girarReverso{
+      from{ transform:rotate(360deg); }
+      to{ transform:rotate(0deg); }
+    }
+
+    /* HEADER */
+    header{
+      text-align:center;
+      padding:28px 15px 22px;
+    }
+
+    .titulo-principal{
+      color:var(--cor-destaque);
+      font-size:2.3rem;
+      letter-spacing:1px;
+      text-shadow:0 0 18px rgba(255,61,0,0.16);
+    }
+
+    /* BANNER */
+    .banner{
+      position:relative;
+      width:100%;
+      height:320px;
+      overflow:hidden;
+      border-top:1px solid rgba(255,255,255,0.06);
+      border-bottom:1px solid rgba(255,255,255,0.06);
+      box-shadow:var(--sombra);
+      background:#000;
+    }
+
+    .slide{
+      position:absolute;
+      inset:0;
+      opacity:0;
+      transition:opacity 1s ease-in-out, transform 1.2s ease;
+      pointer-events:none;
+      transform:scale(1.04);
+    }
+
+    .slide.ativo{
+      opacity:1;
+      pointer-events:auto;
+      transform:scale(1);
+    }
+
+    .slide img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      filter:brightness(0.72);
+    }
+
+    .slide h2{
+      position:absolute;
+      left:22px;
+      bottom:22px;
+      background:rgba(0,0,0,0.55);
+      border:1px solid rgba(255,255,255,0.08);
+      padding:12px 18px;
+      border-radius:14px;
+      font-size:1.2rem;
+      backdrop-filter:blur(6px);
+      box-shadow:0 8px 22px rgba(0,0,0,0.25);
+    }
+
+    /* CARDS */
+    .cards-container{
+      display:flex;
+      justify-content:center;
+      gap:25px;
+      padding:48px 25px;
+      flex-wrap:wrap;
+    }
+
+    .card{
+      background:linear-gradient(to bottom, var(--cor-card), #181822);
+      padding:16px;
+      border-radius:18px;
+      text-align:center;
+      width:260px;
+      overflow:hidden;
+      transition:transform 0.35s ease, box-shadow 0.35s ease, background 0.35s ease;
+      box-shadow:var(--sombra);
+      border:1px solid rgba(255,255,255,0.05);
+    }
+
+    .card:hover{
+      transform:translateY(-10px);
+      background:linear-gradient(to bottom, var(--cor-card-hover), #1d1d2a);
+      box-shadow:0 18px 32px rgba(0,0,0,0.42);
+    }
+
+    .card h3{
+      margin-bottom:14px;
+      min-height:48px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:1.12rem;
+    }
+
+    .card img{
+      width:100%;
+      height:360px;
+      object-fit:cover;
+      border-radius:12px;
+      transition:transform 0.45s ease, filter 0.45s ease;
+      display:block;
+    }
+
+    .card:hover img{
+      transform:scale(1.08);
+      filter:brightness(1.05);
+    }
+
+    .btn-trailer{
+      display:inline-block;
+      margin-top:15px;
+      padding:11px 18px;
+      background:linear-gradient(to right, var(--cor-destaque), var(--cor-destaque-2));
+      color:white;
+      text-decoration:none;
+      border:none;
+      border-radius:10px;
+      font-weight:bold;
+      cursor:pointer;
+      transition:transform 0.3s ease, filter 0.3s ease;
+      box-shadow:0 8px 20px rgba(255,61,0,0.25);
+    }
+
+    .btn-trailer:hover{
+      transform:scale(1.06);
+      filter:brightness(1.06);
+    }
+
+    /* TABELA */
+    .tabela-filmes{
+      padding:40px 20px;
+    }
+
+    .tabela-filmes h2{
+      text-align:center;
+      margin-bottom:20px;
+      color:var(--cor-destaque);
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:20px;
+      background:#181821;
+      box-shadow:var(--sombra);
+      border-radius:14px;
+      overflow:hidden;
+    }
+
+    th,td{
+      border:1px solid #3b3b47;
+      padding:12px;
+      text-align:center;
+    }
+
+    th{
+      background:linear-gradient(to right, var(--cor-destaque), #ff6136);
+    }
+
+    tr:hover td{
+      background:#20202b;
+    }
+
+    /* LINK */
+    .link-instagram{
+      text-align:center;
+      margin-top:20px;
+    }
+
+    .link-instagram a{
+      color:var(--cor-destaque);
+      text-decoration:none;
+      font-weight:bold;
+    }
+
+    /* FOOTER */
+    footer{
+      text-align:center;
+      padding:22px;
+      background:#08080b;
+      margin-top:30px;
+      border-top:1px solid rgba(255,255,255,0.05);
+    }
+
+    /* MODAL */
+    .modal{
+      display:none;
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,0.88);
+      z-index:10000;
+      justify-content:center;
+      align-items:center;
+      padding:20px;
+    }
+
+    .modal.ativo{
+      display:flex;
+    }
+
+    .modal-conteudo{
+      position:relative;
+      width:92%;
+      max-width:920px;
+      background:#101015;
+      border-radius:18px;
+      overflow:hidden;
+      box-shadow:0 0 40px rgba(0,0,0,0.5);
+      border:1px solid rgba(255,255,255,0.06);
+    }
+
+    .fechar{
+      position:absolute;
+      top:8px;
+      right:16px;
+      font-size:34px;
+      color:#fff;
+      cursor:pointer;
+      z-index:2;
+    }
+
+    .video-container{
+      position:relative;
+      width:100%;
+      padding-bottom:56.25%;
+      height:0;
+      background:#000;
+    }
+
+    .video-container iframe{
+      position:absolute;
+      top:0;
+      left:0;
+      width:100%;
+      height:100%;
+      border:0;
+    }
+
+    @media (max-width:768px){
+      .titulo-principal{
+        font-size:1.8rem;
+      }
+
+      .intro-mini{
+        letter-spacing:5px;
+        font-size:0.75rem;
+      }
+
+      .intro-text{
+        font-size:2.25rem;
+        padding:0 10px;
+      }
+
+      .banner{
+        height:225px;
+      }
+
+      .cards-container{
+        flex-direction:column;
+        align-items:center;
+      }
+
+      .card{
+        width:90%;
+        max-width:320px;
+      }
+
+      .card img{
+        height:320px;
+      }
+
+      th,td{
+        font-size:0.85rem;
+        padding:8px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- INTRO -->
+  <div id="intro">
+    <div class="intro-box">
+      <div class="intro-mini">Bem-vindo ao</div>
+      <h1 class="intro-text">Mundo dos <span>Filmes</span></h1>
+      <div class="intro-linha"></div>
+    </div>
+  </div>
+
+  <!-- CABEÇALHO -->
+  <header>
+    <h1 class="titulo-principal">Melhores Filmes e séries</h1>
+  </header>
+
+  <!-- BANNER -->
+  <section class="banner">
+    <div class="slide ativo">
+      <img src="https://ogimg.infoglobo.com.br/rioshow/23586105-e89-1e1/FT1086A/After-Movie-Poster-Cropped.jpg" alt="After">
+      <h2>AFTER</h2>
+    </div>
+
+    <div class="slide">
+      <img src="https://cinepop.com.br/wp-content/uploads/2014/10/simplesmenteacontece_31.jpg" alt="Simplesmente Acontece">
+      <h2>Simplesmente aconteceu</h2>
+    </div>
+
+    <div class="slide">
+      <img src="https://is1-ssl.mzstatic.com/image/thumb/Video126/v4/93/93/a5/9393a51e-5823-70c1-335e-70884b43181f/AFTEREVERYTHING_TVP_CoverArt_BPO.png/1200x675.jpg" alt="After Para Sempre">
+      <h2>AFTER Para Sempre</h2>
+    </div>
+
+    <div class="slide">
+      <img src="https://www.blogdehollywood.com.br/wp-content/uploads/2020/06/365-DNI-365-DAYS-365-DIAS-NETFLIX.png" alt="365 dias">
+      <h2>365 dias</h2>
+    </div>
+  </section>
+
+  <!-- CARDS -->
+  <section class="cards-container">
+    <div class="card">
+      <h3>AFTER Para sempre</h3>
+      <img src="https://m.media-amazon.com/images/M/MV5BNTMyNzY0NDMtNGUyYi00NmVhLWJiZTAtNDA2MzMzNzliNzk0XkEyXkFqcGc@._V1_.jpg" alt="After Para Sempre">
+      <button class="btn-trailer" onclick="abrirTrailer('https://www.youtube.com/embed/fR1VptShVmg')">Assistir Trailer</button>
+    </div>
+
+    <div class="card">
+      <h3>Simplesmente acontece</h3>
+      <img src="https://br.web.img2.acsta.net/c_310_420/pictures/14/12/11/15/29/051042.jpg" alt="Simplesmente Acontece">
+      <button class="btn-trailer" onclick="abrirTrailer('https://www.youtube.com/embed/AnMNYz7bxpY')">Assistir Trailer</button>
+    </div>
+
+    <div class="card">
+      <h3>A culpa é das estrelas</h3>
+      <img src="https://i.pinimg.com/originals/8b/e1/f4/8be1f44589e36cc24a31ab609db480d3.jpg" alt="A Culpa é das Estrelas">
+      <button class="btn-trailer" onclick="abrirTrailer('https://www.youtube.com/embed/lFOOZJ1UChg')">Assistir Trailer</button>
+    </div>
+
+    <div class="card">
+      <h3>365 dias</h3>
+      <img src="https://m.media-amazon.com/images/M/MV5BMzJhYmNkNTctM2MxNS00NzY4LWFkYjYtNjFiODhjYzg4MDRhXkEyXkFqcGc@._V1_.jpg" alt="365 dias">
+      <button class="btn-trailer" onclick="abrirTrailer('https://www.youtube.com/embed/t_5LkTqtcTM')">Assistir Trailer</button>
+    </div>
+  </section>
+
+  <!-- TABELA -->
+  <section class="tabela-filmes">
+    <h2>Lista de Filmes</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Filme</th>
+          <th>Diretor</th>
+          <th>Ano de Lançamento</th>
+          <th>Principais Atores</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>After</td>
+          <td>Jenny Gage</td>
+          <td>2019</td>
+          <td>Josephine Langford, Hero Fiennes Tiffin</td>
+        </tr>
+        <tr>
+          <td>Simplesmente acontece</td>
+          <td>Christian Ditter</td>
+          <td>2014</td>
+          <td>Lily Collins, Sam Claflin</td>
+        </tr>
+        <tr>
+          <td>Como eu era antes de você</td>
+          <td>Thea Sharrock</td>
+          <td>2016</td>
+          <td>Emilia Clarke, Sam Claflin</td>
+        </tr>
+        <tr>
+          <td>365 dias</td>
+          <td>Barbara Białowąs e Tomasz Mandes</td>
+          <td>2020</td>
+          <td>Michele Morrone, Anna-Maria Sieklucka</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="https://www.instagram.com/evelin_3_3?igsh=MmZua3oxa3kyYXA5">
+      <a href="/" target="_blank">Acesse a Bio do Instagram</a>
+    </div>
+  </section>
+
+  <!-- RODAPÉ -->
+  <footer>
+    <p><strong>Melhores filmes</strong></p>
+    <p>Telefone: 98. 984814256</p>
+    <p>Email: evelinpereiracosta9@gmail.com</p>
+  </footer>
+
+  <!-- MODAL DO TRAILER -->
+  <div class="modal" id="modalTrailer">
+    <div class="modal-conteudo">
+      <span class="fechar" onclick="fecharTrailer()">&times;</span>
+      <div class="video-container">
+        <iframe id="videoTrailer" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const slides = document.querySelectorAll(".slide");
+    let index = 0;
+
+    function trocarSlide(){
+      slides[index].classList.remove("ativo");
+      index = (index + 1) % slides.length;
+      slides[index].classList.add("ativo");
+    }
+
+    setInterval(trocarSlide, 3000);
+
+    function abrirTrailer(link){
+      document.getElementById("videoTrailer").src = link + "?autoplay=1&rel=0";
+      document.getElementById("modalTrailer").classList.add("ativo");
+    }
+
+    function fecharTrailer(){
+      document.getElementById("videoTrailer").src = "";
+      document.getElementById("modalTrailer").classList.remove("ativo");
+    }
+
+    window.addEventListener("click", function(e){
+      const modal = document.getElementById("modalTrailer");
+      if(e.target === modal){
+        fecharTrailer();
+      }
+    });
+  </script>
+
+</body>
+</html>
